@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Masisi's Crossword Game - a seven-round word-search brain-training challenge.">
+  <meta name="theme-color" content="#FCE4EF">
+  <title>Masisi's Crossword Game</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23EC4899'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/animations.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body data-theme="pink">
+
+  <!-- Decorative animated background (follows the active theme) -->
+  <div class="backdrop" aria-hidden="true">
+    <span class="blob blob--one"></span>
+    <span class="blob blob--two"></span>
+    <span class="blob blob--three"></span>
+  </div>
+
+  <main id="app" class="app">
+
+    <!-- =========================================================
+         PAGE 1: LANDING
+         ========================================================= -->
+    <section id="screen-landing" class="screen screen--landing" aria-labelledby="landing-title">
+      <div class="landing">
+        <p class="eyebrow">Seven rounds &middot; 245 hidden words</p>
+
+        <h1 id="landing-title" class="game-title" tabindex="-1" data-screen-focus>
+          <span class="sr-only">Masisi's Crossword Game</span>
+          <span class="title-tiles" aria-hidden="true">
+            <span class="title-tile">M</span>
+            <span class="title-tile">A</span>
+            <span class="title-tile">S</span>
+            <span class="title-tile">I</span>
+            <span class="title-tile">S</span>
+            <span class="title-tile">I</span>
+            <span class="title-tile title-tile--mark">'</span>
+            <span class="title-tile">S</span>
+          </span>
+          <span class="title-sub" aria-hidden="true">CROSSWORD GAME</span>
+        </h1>
+
+        <p class="subtitle">Challenge Your Mind. Find Every Word. Beat Your Time.</p>
+
+        <!-- Hero image: drop your file at assets/images/masisi-hero.png -->
+        <figure class="hero card-glass is-missing" id="hero">
+          <img
+            class="hero__image"
+            id="hero-image"
+            src="./assets/images/masisi-hero."
+            alt="Masisi's Crossword Game hero illustration"
+            width="120"
+            height="75">
+          <div class="hero__placeholder" aria-hidden="true">
+            <div class="placeholder-grid">
+              <span>Q</span><span>W</span><span>O</span><span>R</span><span>D</span><span>Z</span>
+              <span class="is-hl">M</span><span class="is-hl">A</span><span class="is-hl">S</span><span class="is-hl">I</span><span class="is-hl">S</span><span class="is-hl">I</span>
+              <span>F</span><span>I</span><span>N</span><span>D</span><span>K</span><span>X</span>
+              <span>P</span><span>L</span><span>A</span><span>Y</span><span>E</span><span>N</span>
+            </div>
+            <p class="placeholder-note">
+              Hero image placeholder
+              <code>assets/images/masisi-hero.png</code>
+            </p>
+          </div>
+        </figure>
+
+        <div class="heartbeat-wrap">
+          <button type="button" class="btn btn--primary btn--xl" data-action="go-instructions">
+            LET'S PLAY
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 2: HOW TO PLAY
+         ========================================================= -->
+    <section id="screen-instructions" class="screen screen--instructions" aria-labelledby="instructions-title" hidden>
+      <div class="page-wrap">
+        <header class="page-header">
+          <p class="eyebrow">Before you begin</p>
+          <h2 id="instructions-title" class="page-title" tabindex="-1" data-screen-focus>HOW TO PLAY</h2>
+        </header>
+
+        <div class="instructions-grid">
+
+          <article class="card-glass info-card info-card--objective">
+            <span class="info-card__icon" aria-hidden="true">🎯</span>
+            <div>
+              <h3 class="info-card__title">Objective</h3>
+              <p>Find every hidden word in the letter grid before completing the round. Your stopwatch is running, so the faster you find them all, the better your time.</p>
+            </div>
+          </article>
+
+          <article class="card-glass info-card info-card--steps">
+            <h3 class="info-card__title">How to find words</h3>
+            <ol class="steps">
+              <li>Look at the list of words displayed beside or below the grid.</li>
+              <li>Search for each word inside the letter grid.</li>
+              <li>Words can be hidden horizontally, vertically and diagonally.</li>
+              <li>Words can also appear backwards.</li>
+              <li>Click and drag across the letters to select a word.</li>
+              <li>On touchscreens, drag your finger across the letters.</li>
+              <li>When you correctly select a word, it will be highlighted and crossed off the word list.</li>
+              <li>Continue until all words have been discovered.</li>
+            </ol>
+
+            <div class="directions">
+              <div class="compass" aria-hidden="true">
+                <span>↖</span><span>↑</span><span>↗</span>
+                <span>←</span><span class="compass__core">A</span><span>→</span>
+                <span>↙</span><span>↓</span><span>↘</span>
+              </div>
+              <p class="directions__text"><strong>Eight directions.</strong> A word can run forwards or backwards along any row, column or diagonal. Selections must be a straight line.</p>
+            </div>
+          </article>
+
+          <article class="card-glass info-card info-card--features">
+            <h3 class="info-card__title">Game features</h3>
+            <ul class="features">
+              <li><span class="features__icon" aria-hidden="true">⏱️</span><div><strong>Automatic stopwatch</strong><span>Starts when a round begins and stops the moment you find the last word.</span></div></li>
+              <li><span class="features__icon" aria-hidden="true">🔓</span><div><strong>Round progression</strong><span>Finishing a round unlocks the next one.</span></div></li>
+              <li><span class="features__icon" aria-hidden="true">📈</span><div><strong>Increasing difficulty</strong><span>Harder vocabulary, longer words, more diagonals and more reversed words each round.</span></div></li>
+              <li><span class="features__icon" aria-hidden="true">✅</span><div><strong>Word progress tracking</strong><span>A live counter and progress bar show how many words you've found.</span></div></li>
+              <li><span class="features__icon" aria-hidden="true">🎨</span><div><strong>Different colour themes</strong><span>Pink, light purple and powder blue as you climb the levels.</span></div></li>
+              <li><span class="features__icon" aria-hidden="true">📊</span><div><strong>Completion statistics</strong><span>See your time for every round and your grand total.</span></div></li>
+              <li><span class="features__icon" aria-hidden="true">🏆</span><div><strong>Seven progressive challenges</strong><span>From matric level all the way to almost impossible.</span></div></li>
+            </ul>
+          </article>
+
+          <article class="card-glass info-card info-card--rounds">
+            <h3 class="info-card__title">Round progression</h3>
+            <p>Every completed round unlocks the next challenge.</p>
+            <ol class="rounds-track">
+              <li class="round-chip round-chip--pink"><span class="round-chip__no">Round 1</span><strong>20 words</strong><span>13 × 13</span><em>Matric level</em></li>
+              <li class="round-chip round-chip--pink"><span class="round-chip__no">Round 2</span><strong>25 words</strong><span>15 × 15</span><em>University level</em></li>
+              <li class="round-chip round-chip--pink"><span class="round-chip__no">Round 3</span><strong>30 words</strong><span>17 × 17</span><em>Honours level</em></li>
+              <li class="round-chip round-chip--purple"><span class="round-chip__no">Round 4</span><strong>35 words</strong><span>19 × 19</span><em>Master's level</em></li>
+              <li class="round-chip round-chip--purple"><span class="round-chip__no">Round 5</span><strong>40 words</strong><span>20 × 20</span><em>PhD level</em></li>
+              <li class="round-chip round-chip--blue"><span class="round-chip__no">Round 6</span><strong>45 words</strong><span>23 × 23</span><em>Extremely difficult</em></li>
+              <li class="round-chip round-chip--blue"><span class="round-chip__no">Round 7</span><strong>50 words</strong><span>25 × 25</span><em>Almost impossible</em></li>
+            </ol>
+          </article>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--ghost btn--lg" data-action="go-home">BACK TO HOME</button>
+          <button type="button" class="btn btn--primary btn--lg" data-action="start-game">START ROUND 1</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         GAME SCREEN
+         ========================================================= -->
+    <section id="screen-game" class="screen screen--game" aria-labelledby="round-heading" hidden>
+      <div class="game-shell">
+
+        <header class="game-header card-glass">
+          <div class="game-header__brand">
+            <p class="game-header__title">MASISI'S CROSSWORD GAME</p>
+            <h2 class="game-header__round" id="round-heading" tabindex="-1" data-screen-focus>
+              <span id="round-label">ROUND 1</span>
+              <span class="game-header__dash" aria-hidden="true">—</span>
+              <span id="difficulty-label">MATRIC LEVEL</span>
+            </h2>
+            <ol class="round-dots" id="round-dots" aria-label="Round progress"></ol>
+          </div>
+
+          <dl class="stats">
+            <div class="stat stat--timer">
+              <dt>Time</dt>
+              <dd id="timer-display">00:00:00</dd>
+            </div>
+            <div class="stat">
+              <dt>Words</dt>
+              <dd id="words-total">20</dd>
+            </div>
+            <div class="stat">
+              <dt>Grid</dt>
+              <dd id="grid-size-label">13 × 13</dd>
+            </div>
+            <div class="stat">
+              <dt>Left</dt>
+              <dd id="words-remaining">20</dd>
+            </div>
+          </dl>
+
+          <div class="game-header__actions">
+            <button type="button" class="btn btn--ghost btn--sm" data-action="request-leave">HOME</button>
+          </div>
+
+          <div class="progress">
+            <span class="progress__label">Progress</span>
+            <div class="progress__track" id="progress-bar" role="progressbar" aria-label="Words found" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+              <div class="progress__fill" id="progress-fill"></div>
+            </div>
+            <span class="progress__text" id="progress-text">0 / 20 words found</span>
+          </div>
+        </header>
+
+        <div class="game-layout">
+          <div class="board-card card-glass">
+            <div class="board-toolbar">
+              <p class="board-hint">Drag across letters in a straight line. Words can run backwards.</p>
+              <button type="button" class="btn btn--ghost btn--sm pan-toggle" id="pan-toggle" aria-pressed="false" hidden>MOVE GRID</button>
+            </div>
+            <div class="board-scroll" id="board-scroll">
+              <div class="grid" id="letter-grid" role="grid" aria-label="Letter grid"></div>
+            </div>
+            <p class="selection-preview" id="selection-preview" aria-live="polite"></p>
+          </div>
+
+          <aside class="words-card card-glass" aria-labelledby="words-heading">
+            <div class="words-card__head">
+              <h3 id="words-heading" class="words-card__title">Word List</h3>
+              <span class="pill" id="words-pill">0 / 20</span>
+            </div>
+            <ul class="word-list" id="word-list"></ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         FINAL VICTORY SCREEN
+         ========================================================= -->
+    <section id="screen-victory" class="screen screen--victory" aria-labelledby="victory-title" hidden>
+      <div class="page-wrap victory">
+        <div class="trophy" aria-hidden="true">🏆</div>
+        <h2 id="victory-title" class="page-title" tabindex="-1" data-screen-focus>YOU CONQUERED MASISI'S CROSSWORD GAME!</h2>
+        <p class="subtitle">You successfully completed all seven challenges.</p>
+
+        <dl class="victory-stats">
+          <div class="victory-stat card-glass"><dt>Rounds completed</dt><dd id="v-rounds">0 / 7</dd></div>
+          <div class="victory-stat card-glass"><dt>Total words found</dt><dd id="v-words">0</dd></div>
+          <div class="victory-stat card-glass"><dt>Total time</dt><dd id="v-total-time">00:00:00</dd></div>
+          <div class="victory-stat card-glass"><dt>Fastest round</dt><dd id="v-fastest">—</dd></div>
+        </dl>
+
+        <div class="card-glass results-card">
+          <h3 class="info-card__title">Round times</h3>
+          <div class="table-scroll">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th scope="col">Round</th>
+                  <th scope="col">Level</th>
+                  <th scope="col">Words</th>
+                  <th scope="col">Grid</th>
+                  <th scope="col">Time</th>
+                </tr>
+              </thead>
+              <tbody id="v-results-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary btn--lg" data-action="play-again">PLAY AGAIN</button>
+          <button type="button" class="btn btn--ghost btn--lg" data-action="go-home">RETURN TO HOME</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       OVERLAYS
+       ========================================================= -->
+  <div class="overlay" id="overlay-round" role="dialog" aria-modal="true" aria-labelledby="rc-title" hidden>
+    <div class="modal card-glass">
+      <div class="completion-badge" aria-hidden="true">
+        <svg viewBox="0 0 52 52"><path d="M14 27 l8 8 l16 -18" /></svg>
+      </div>
+      <h2 class="modal__title" id="rc-title" tabindex="-1">ROUND 1 COMPLETED!</h2>
+      <p class="modal__lead">Excellent work!</p>
+      <p class="modal__text">You found all <strong id="rc-words">20</strong> words.</p>
+      <div class="modal__meter" aria-hidden="true"><span class="modal__meter-fill"></span></div>
+      <div class="time-chip">
+        <span>Your completion time</span>
+        <strong id="rc-time">00:00:00</strong>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn--primary btn--lg" data-action="next-round" id="btn-next-round">PLAY NEXT ROUND</button>
+        <button type="button" class="btn btn--ghost btn--lg" data-action="go-home">RETURN TO HOME</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-leave" role="dialog" aria-modal="true" aria-labelledby="leave-title" hidden>
+    <div class="modal modal--compact card-glass">
+      <h2 class="modal__title" id="leave-title" tabindex="-1">Leave this round?</h2>
+      <p class="modal__text">Your stopwatch will stop and your progress in this round will be lost.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn--primary" data-action="cancel-leave">KEEP PLAYING</button>
+        <button type="button" class="btn btn--ghost" data-action="confirm-leave">LEAVE ROUND</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Developer-only panel: shown only when the URL contains ?debug -->
+  <aside class="debug-panel card-glass" id="debug-panel" aria-label="Developer debug panel" hidden>
+    <div class="debug-panel__head">
+      <strong>Debug mode</strong>
+      <div class="debug-panel__actions">
+        <button type="button" class="btn btn--ghost btn--sm" data-action="debug-reveal">Reveal answers</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-action="debug-validate">Validate puzzle</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-action="debug-solve-one">Solve one</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-action="debug-solve-all">Solve all</button>
+      </div>
+    </div>
+    <pre class="debug-panel__output" id="debug-output"></pre>
+  </aside>
+
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Shown only if JavaScript modules fail to start (e.g. opened via file://) -->
+  <p class="boot-warning" role="alert">
+    The game could not start. Open this folder with a local web server
+    (VS Code &rarr; right-click <code>index.html</code> &rarr; <em>Open with Live Server</em>).
+  </p>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+/* ==========================================================================
+   Masisi's Crossword Game — responsive.css
+   Large desktop → laptop → tablet → mobile, plus touch-specific sizing.
+   ========================================================================== */
+
+/* Desktop: fit the whole grid inside the window height ---------------------
+   The number subtracted from 100dvh is the space used by the header,
+   board padding and the selection preview line. */
+@media (min-width: 901px) {
+  .grid {
+    --chrome-height: 330px;
+    --cell: clamp(
+      var(--cell-min),
+      min(
+        (100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols),
+        (100dvh - var(--chrome-height) - (var(--cols) - 1) * var(--gap)) / var(--cols)
+      ),
+      var(--cell-max)
+    );
+  }
+}
+
+/* Laptop: the header wraps onto three rows, so it is taller */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .grid {
+    --chrome-height: 400px;
+  }
+}
+
+/* Laptop ------------------------------------------------------------------ */
+@media (max-width: 1180px) {
+  .game-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'brand actions'
+      'stats stats'
+      'progress progress';
+  }
+
+  .stats {
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    flex: 1 1 0;
+  }
+
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  }
+
+  .rounds-track {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Tablet: single column game layout -------------------------------------- */
+@media (max-width: 900px) {
+  .instructions-grid > .info-card {
+    grid-column: span 12;
+  }
+
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Grid size is driven by width only once the layout stacks */
+  .grid {
+    --cell: clamp(
+      var(--cell-min),
+      (100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols),
+      var(--cell-max)
+    );
+  }
+
+  .words-card {
+    position: static;
+    max-height: none;
+  }
+
+  .word-list {
+    overflow: visible;
+  }
+
+  .victory-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile ------------------------------------------------------------------ */
+@media (max-width: 600px) {
+  :root {
+    --page-pad: 12px;
+  }
+
+  .game-header {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .stat {
+    min-width: 0;
+    padding: 6px 8px;
+  }
+
+  .stat--timer {
+    flex-basis: 100%;
+  }
+
+  .stat dd {
+    font-size: 1rem;
+  }
+
+  .stat--timer dd {
+    font-size: 1.3rem;
+  }
+
+  .progress {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .progress__label {
+    display: none;
+  }
+
+  .board-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .word-list {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+
+  .info-card--objective {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .directions {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .rounds-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .btn-row {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .btn-row .btn {
+    width: 100%;
+  }
+
+  .modal {
+    padding: 26px 18px 20px;
+  }
+
+  .victory-stat dd {
+    font-size: 1.35rem;
+  }
+
+  .debug-panel {
+    left: 8px;
+    bottom: 8px;
+    width: calc(100vw - 16px);
+  }
+}
+
+/* Very small phones -------------------------------------------------------- */
+@media (max-width: 380px) {
+  .victory-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Short landscape screens (e.g. phones on their side) --------------------- */
+@media (max-height: 640px) and (orientation: landscape) {
+  .hero {
+    width: min(100%, 420px);
+  }
+
+  .landing {
+    gap: 12px;
+  }
+}
+
+/* Touch devices: keep cells large enough for a fingertip ------------------ */
+@media (pointer: coarse) {
+  .grid {
+    --cell-min: 28px;
+  }
+}

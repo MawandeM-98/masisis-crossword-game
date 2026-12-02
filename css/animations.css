@@ -1,0 +1,279 @@
+/* ==========================================================================
+   Masisi's Crossword Game — animations.css
+   Heartbeat, page transitions, entrances, selection, found-word, completion,
+   confetti and the reduced-motion fallback.
+   ========================================================================== */
+
+/* 1. Keyframes ----------------------------------------------------------- */
+@keyframes heartbeat {
+  0%   { transform: scale(1); }
+  14%  { transform: scale(1.09); }
+  28%  { transform: scale(1); }
+  42%  { transform: scale(1.09); }
+  70%  { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(0.9); opacity: 0.55; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(22px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes tile-drop {
+  0%   { opacity: 0; transform: translateY(-40px) rotate(-12deg); }
+  70%  { opacity: 1; transform: translateY(4px) rotate(2deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+@keyframes shimmer {
+  from { background-position: 0% center; }
+  to   { background-position: 200% center; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+@keyframes blob-drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(4vmax, 3vmax) scale(1.08); }
+  100% { transform: translate(-3vmax, 5vmax) scale(0.95); }
+}
+
+@keyframes cell-pop {
+  0%   { transform: scale(1); }
+  60%  { transform: scale(1.18); }
+  100% { transform: scale(1.1); }
+}
+
+@keyframes cell-found {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.25) rotate(-4deg); }
+  70%  { transform: scale(0.95) rotate(2deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes cell-shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-3px); }
+  75%      { transform: translateX(3px); }
+}
+
+@keyframes word-found {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes stripes {
+  from { background-position: 0 0; }
+  to   { background-position: 28px 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(40px) scale(0.9); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes badge-pop {
+  0%   { transform: scale(0) rotate(-30deg); }
+  70%  { transform: scale(1.15) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes check-draw {
+  from { stroke-dashoffset: 48; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes meter-fill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0px), 110vh, 0) rotate(var(--spin, 720deg));
+    opacity: 0.9;
+  }
+}
+
+@keyframes boot-warning-show {
+  to { opacity: 1; visibility: visible; }
+}
+
+/* 2. Background ---------------------------------------------------------- */
+.blob {
+  animation: blob-drift 24s ease-in-out infinite alternate;
+}
+
+.blob--two   { animation-duration: 30s; }
+.blob--three { animation-duration: 19s; }
+
+/* 3. Screen transitions and entrances ------------------------------------- */
+.screen:not([hidden]) {
+  animation: screen-in 0.6s var(--ease-out) both;
+}
+
+.screen:not([hidden]) .info-card,
+.screen:not([hidden]) .victory-stat,
+.screen:not([hidden]) .results-card,
+.screen:not([hidden]) .game-header,
+.screen:not([hidden]) .board-card,
+.screen:not([hidden]) .words-card {
+  animation: card-in 0.7s var(--ease-out) both;
+}
+
+.instructions-grid > :nth-child(2),
+.game-layout > :nth-child(1),
+.victory-stats > :nth-child(2) { animation-delay: 0.08s; }
+.instructions-grid > :nth-child(3),
+.game-layout > :nth-child(2),
+.victory-stats > :nth-child(3) { animation-delay: 0.16s; }
+.instructions-grid > :nth-child(4),
+.victory-stats > :nth-child(4) { animation-delay: 0.24s; }
+
+/* 4. Landing ------------------------------------------------------------- */
+.screen:not([hidden]) .title-tile {
+  animation: tile-drop 0.7s var(--ease-spring) both;
+}
+
+.title-tile:nth-child(1) { animation-delay: 0.05s; }
+.title-tile:nth-child(2) { animation-delay: 0.12s; }
+.title-tile:nth-child(3) { animation-delay: 0.19s; }
+.title-tile:nth-child(4) { animation-delay: 0.26s; }
+.title-tile:nth-child(5) { animation-delay: 0.33s; }
+.title-tile:nth-child(6) { animation-delay: 0.40s; }
+.title-tile:nth-child(7) { animation-delay: 0.47s; }
+.title-tile:nth-child(8) { animation-delay: 0.54s; }
+
+.title-sub,
+.page-title {
+  animation: shimmer 6s linear infinite;
+}
+
+.hero {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* The heartbeat runs on a wrapper so the button's own hover lift still works */
+.heartbeat-wrap {
+  position: relative;
+  display: inline-block;
+  animation: heartbeat 1.6s ease-in-out infinite;
+}
+
+.heartbeat-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  z-index: -1;
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+.heartbeat-wrap:hover,
+.heartbeat-wrap:focus-within {
+  animation-play-state: paused;
+}
+
+/* 5. Gameplay ------------------------------------------------------------ */
+.cell.is-selecting {
+  animation: cell-pop 0.18s var(--ease-spring);
+}
+
+.cell.just-found {
+  animation: cell-found 0.55s var(--ease-spring);
+}
+
+.cell.is-invalid {
+  animation: cell-shake 0.3s ease;
+}
+
+.word.just-found {
+  animation: word-found 0.5s var(--ease-spring);
+}
+
+.progress__fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.28) 0 7px,
+    transparent 7px 14px
+  );
+  animation: stripes 1s linear infinite;
+}
+
+/* 6. Overlays and completion --------------------------------------------- */
+.overlay:not([hidden]) {
+  animation: fade-in 0.3s ease both;
+}
+
+.overlay:not([hidden]) .modal {
+  animation: modal-in 0.55s var(--ease-spring) both;
+}
+
+.overlay:not([hidden]) .completion-badge {
+  animation: badge-pop 0.7s 0.2s var(--ease-spring) both;
+}
+
+.overlay:not([hidden]) .completion-badge svg {
+  animation: check-draw 0.5s 0.6s ease-out both;
+}
+
+.overlay:not([hidden]) .modal__meter-fill {
+  animation: meter-fill 0.9s 0.4s var(--ease-out) both;
+}
+
+.screen:not([hidden]) .trophy {
+  animation: badge-pop 0.8s 0.1s var(--ease-spring) both, float 5s 1s ease-in-out infinite;
+}
+
+.confetti-piece {
+  animation: confetti-fall var(--dur, 3s) var(--delay, 0s) cubic-bezier(0.25, 0.6, 0.5, 1) forwards;
+}
+
+/* 7. Boot warning (appears only if JavaScript never starts) --------------- */
+.boot-warning {
+  animation: boot-warning-show 0.3s 2.5s forwards;
+}
+
+/* 8. Reduced motion ------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .boot-warning {
+    animation-delay: 2.5s !important;
+  }
+}
