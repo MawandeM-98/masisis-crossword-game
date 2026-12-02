@@ -1418,7 +1418,6 @@ button {
 .results-table tbody tr:last-child td {
   border-bottom: 0;
 }
-
 /* --------------------------------------------------------------------------
    14. Performance: lighter glass on the game screen
    Frosted glass (backdrop-filter) must re-blur whatever is behind it on every
@@ -1433,3 +1432,76 @@ body[data-screen='game'] .card-glass {
 }
 
 /* --------------------------------------------------------------------------
+   15. Confetti, debug panel and boot warning
+   -------------------------------------------------------------------------- */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  left: var(--x, 50%);
+  width: var(--w, 10px);
+  height: var(--h, 14px);
+  border-radius: 3px;
+  background: var(--c, var(--primary));
+}
+
+.debug-panel {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.debug-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.debug-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.debug-panel__output {
+  max-height: 260px;
+  margin: 0;
+  overflow: auto;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.8);
+  font-size: 0.72rem;
+  white-space: pre-wrap;
+}
+
+.boot-warning {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 100;
+  width: min(560px, calc(100vw - 32px));
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  color: #fff;
+  background: #9F1239;
+  box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.4);
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.js-ready .boot-warning {
+  display: none;
+}
