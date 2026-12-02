@@ -1,17 +1,27 @@
 /**
  * main.js
  * Application entry point: event wiring and developer debug tools.
- * Phase 4: START ROUND 1 now generates and displays a real puzzle.
+ * Phase 5: connects drag/touch word selection and the debug Solve buttons.
  */
 import { ROUNDS, TOTAL_ROUNDS } from './gameConfig.js';
 import { gameState } from './gameState.js';
-import { loadRound, buildRoundPuzzle } from './roundManager.js';
+import {
+  loadRound,
+  buildRoundPuzzle,
+  isRoundPlayable,
+  submitSelection,
+  markWordFoundInRound,
+} from './roundManager.js';
 import { validateGeneratedPuzzle, getPuzzleStats } from './wordGenerator.js';
+import { initWordSelection } from './wordSelection.js';
 import {
   showScreen,
   setTheme,
-  initHeroImage,
+  initMadeForBadge,
   hideAllOverlays,
+  highlightSelection,
+  clearSelectionHighlight,
+  setSelectionPreview,
   showDebugPanel,
   hideDebugPanel,
   writeDebugOutput,
@@ -37,12 +47,16 @@ const actions = {
 
   'retry-round': () => startRound(gameState.currentRound),
 
-  // Phase 4 only: goes straight home. Phase 6 adds the "Leave this round?" dialog.
+  // Until Phase 6: goes straight home. Phase 6 adds the "Leave this round?" dialog.
   'request-leave': goHome,
 
   'debug-reveal': toggleDebugReveal,
 
   'debug-validate': runDebugValidation,
+
+  'debug-solve-one': () => solveWords(1),
+
+  'debug-solve-all': () => solveWords(Infinity),
 };
 
 function goHome() {
@@ -69,6 +83,33 @@ function handleActionClick(event) {
     event.preventDefault();
     handler(trigger);
   }
+}
+
+/* --------------------------------------------------------------------------
+   Word selection
+   -------------------------------------------------------------------------- */
+function initSelection() {
+  const gridElement = document.getElementById('letter-grid');
+
+  initWordSelection(gridElement, {
+    getGrid: () => gameState.currentGrid,
+    canSelect: isRoundPlayable,
+    onSelectionChange: (cells, letters) => {
+      gameState.selectedCells = cells;
+      highlightSelection(cells);
+      setSelectionPreview(letters.split('').join(' '));
+    },
+    onSelectionEnd: (cells, letters) => {
+      gameState.selectedCells = [];
+      clearSelectionHighlight();
+      submitSelection(cells, letters);
+    },
+    onSelectionCancel: () => {
+      gameState.selectedCells = [];
+      clearSelectionHighlight();
+      setSelectionPreview('');
+    },
+  });
 }
 
 /* --------------------------------------------------------------------------
@@ -163,12 +204,13 @@ function runDebugValidation() {
   setTimeout(testNextRound, 0);
 }
 
-function initDebugMode() {
-  if (!DEBUG) return;
-  // "Solve" buttons arrive with word selection in Phase 5.
-  document.querySelectorAll('[data-action^="debug-solve"]').forEach((button) => {
-    button.hidden = true;
-  });
+/** Marks words as found using the hidden answer key (debug only). */
+function solveWords(limit) {
+  if (!isRoundPlayable()) return;
+  const remaining = gameState.placements.filter(
+    (placement) => !gameState.foundWords.some((entry) => entry.word === placement.word),
+  );
+  remaining.slice(0, limit).forEach((placement) => markWordFoundInRound(placement.word, placement.cells));
 }
 
 /* --------------------------------------------------------------------------
@@ -178,10 +220,10 @@ function initializeApp() {
   // Tells CSS that JavaScript started, which hides the boot warning.
   document.documentElement.classList.add('js-ready');
 
-  initHeroImage();
+  initMadeForBadge();
   setTheme('pink');
   showScreen('landing');
-  initDebugMode();
+  initSelection();
 
   document.addEventListener('click', handleActionClick);
 }

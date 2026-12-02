@@ -2,7 +2,7 @@
  * ui.js
  * Screen rendering and DOM updates. Game logic lives elsewhere; these functions
  * only draw what they are given.
- * Phase 4: adds the round header, letter grid, word list, progress and debug panel.
+ * Phase 5: adds selection highlighting and found-word marking.
  */
 import { THEMES, TOTAL_ROUNDS } from './gameConfig.js';
 import { createElement } from './utils.js';
@@ -51,24 +51,24 @@ export function setTheme(theme) {
 }
 
 /**
- * The hero starts in its placeholder state (class "is-missing").
- * If assets/images/masisi-hero.png loads, the real image replaces it.
+ * Shows the "Made for:" badge only once assets/images/masisi-hero.jpeg has loaded,
+ * so a missing photo never leaves an empty badge on the landing page.
  */
-export function initHeroImage() {
-  const hero = document.getElementById('hero');
-  const image = document.getElementById('hero-image');
-  if (!hero || !image) return;
+export function initMadeForBadge() {
+  const badge = document.getElementById('made-for');
+  const image = document.getElementById('made-for-image');
+  if (!badge || !image) return;
 
-  const showImage = () => hero.classList.remove('is-missing');
-  const showPlaceholder = () => hero.classList.add('is-missing');
+  const show = () => badge.classList.remove('is-missing');
+  const hide = () => badge.classList.add('is-missing');
 
-  image.addEventListener('load', showImage);
-  image.addEventListener('error', showPlaceholder);
+  image.addEventListener('load', show);
+  image.addEventListener('error', hide);
 
   // The image may have finished (or failed) before this module ran.
   if (image.complete) {
-    if (image.naturalWidth > 0) showImage();
-    else showPlaceholder();
+    if (image.naturalWidth > 0) show();
+    else hide();
   }
 }
 
@@ -213,6 +213,63 @@ export function updateProgress({ found, total, remaining, percent }) {
 /** Text shown under the grid while dragging (the letters selected so far). */
 export function setSelectionPreview(text) {
   document.getElementById('selection-preview').textContent = text;
+}
+
+/* --------------------------------------------------------------------------
+   Selection and found words
+   -------------------------------------------------------------------------- */
+
+let selectedElements = [];
+
+/** Highlights the cells currently being dragged over. */
+export function highlightSelection(cells) {
+  clearSelectionHighlight();
+  selectedElements = cells.map(({ row, col }) => getCellElement(row, col)).filter(Boolean);
+  selectedElements.forEach((cell) => cell.classList.add('is-selecting'));
+}
+
+export function clearSelectionHighlight() {
+  selectedElements.forEach((cell) => cell.classList.remove('is-selecting'));
+  selectedElements = [];
+}
+
+/** Briefly shakes the cells of a selection that isn't a word. */
+export function flashInvalidSelection(cells) {
+  const elements = cells.map(({ row, col }) => getCellElement(row, col)).filter(Boolean);
+  elements.forEach((cell) => cell.classList.add('is-invalid'));
+  window.setTimeout(() => elements.forEach((cell) => cell.classList.remove('is-invalid')), 350);
+}
+
+/** Adds an animation class and removes it when the animation ends. */
+function playOnce(element, className) {
+  element.classList.remove(className);
+  void element.offsetWidth; // restart the animation if it's already applied
+  element.classList.add(className);
+  window.setTimeout(() => element.classList.remove(className), 700);
+}
+
+function setFoundColour(element, colourIndex) {
+  for (let i = 0; i < 8; i += 1) element.classList.remove(`found-${i}`);
+  element.classList.add(`found-${colourIndex}`);
+}
+
+/** Colours a found word's cells and crosses it off the word list. */
+export function markWordFound({ word, cells, colourIndex }) {
+  cells.forEach(({ row, col }, i) => {
+    const cell = getCellElement(row, col);
+    if (!cell) return;
+    cell.classList.add('is-found');
+    setFoundColour(cell, colourIndex);
+    window.setTimeout(() => playOnce(cell, 'just-found'), i * 35);
+  });
+
+  const item = document.querySelector(`#word-list [data-word="${word}"]`);
+  if (item) {
+    item.classList.add('is-found');
+    setFoundColour(item, colourIndex);
+    item.querySelector('.sr-only').textContent = ' (found)';
+    playOnce(item, 'just-found');
+  }
 }
 
 /* --------------------------------------------------------------------------

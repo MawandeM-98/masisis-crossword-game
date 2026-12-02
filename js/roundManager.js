@@ -1,13 +1,31 @@
-// Implemented in a later phase.
 /**
  * roundManager.js
- * Round loading (Phase 4). Completion and progression are added in Phases 6–7.
+ * Round loading and found-word handling.
+ * Phase 5: checks finished selections and records found words.
+ * (The stopwatch, completion screen and progression are added in Phases 6–7.)
  */
 import { getRoundConfig } from './gameConfig.js';
 import { getWordsForRound } from './wordBank.js';
 import { generateWordSearch } from './wordGenerator.js';
-import { gameState, startRoundState, getCompletedRoundCount } from './gameState.js';
-import { setTheme, showScreen, renderRound, renderGenerationError } from './ui.js';
+import { detectSelectedWord } from './wordSelection.js';
+import {
+  gameState,
+  startRoundState,
+  getCompletedRoundCount,
+  addFoundWord,
+  getRemainingWords,
+  getProgress,
+} from './gameState.js';
+import {
+  setTheme,
+  showScreen,
+  renderRound,
+  renderGenerationError,
+  markWordFound,
+  updateProgress,
+  setSelectionPreview,
+  flashInvalidSelection,
+} from './ui.js';
 
 /** Generates a fresh, validated puzzle for a round. Throws if that is impossible. */
 export function buildRoundPuzzle(roundNumber) {
@@ -51,4 +69,53 @@ export function loadRound(roundNumber) {
   startRoundState(roundNumber, config, puzzle);
   renderRound(config, puzzle, getCompletedRoundCount());
   return true;
+}
+
+/** True while the player is allowed to select letters. */
+export function isRoundPlayable() {
+  return gameState.currentWords.length > 0 && !gameState.isRoundCompleted;
+}
+
+/**
+ * Records a found word once, updates the grid, word list and progress.
+ * Returns false if the word was already found (so it can never be counted twice).
+ */
+export function markWordFoundInRound(word, cells) {
+  const entry = addFoundWord(word, cells);
+  if (!entry) return false;
+
+  markWordFound(entry);
+  updateProgress(getProgress());
+
+  if (getRemainingWords().length === 0) finishRound();
+  return true;
+}
+
+/** Called when the player releases a drag. */
+export function submitSelection(cells, letters) {
+  if (!isRoundPlayable() || cells.length < 2) {
+    setSelectionPreview('');
+    return;
+  }
+
+  const word = detectSelectedWord(gameState.currentGrid, cells, getRemainingWords());
+  if (word) {
+    markWordFoundInRound(word, cells);
+    if (!gameState.isRoundCompleted) setSelectionPreview(`✓ ${word}`);
+    return;
+  }
+
+  const alreadyFound = detectSelectedWord(
+    gameState.currentGrid,
+    cells,
+    gameState.foundWords.map((entry) => entry.word),
+  );
+  setSelectionPreview(alreadyFound ? `${alreadyFound} is already found` : `✗ ${letters}`);
+  if (!alreadyFound) flashInvalidSelection(cells);
+}
+
+/** Phase 5 placeholder for the end of a round: stops further selections. */
+function finishRound() {
+  gameState.isRoundCompleted = true;
+  setSelectionPreview(`🎉 All ${gameState.currentWords.length} words found!`);
 }
