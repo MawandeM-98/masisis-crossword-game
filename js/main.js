@@ -1,7 +1,7 @@
 /**
  * main.js
  * Application entry point: event wiring and developer debug tools.
- * Phases 6–7: stopwatch, round completion, Leave-round dialog, progression and Play Again.
+ * Phases 8–9: adds the MOVE GRID toggle so large grids can be scrolled on phones.
  */
 import { ROUNDS, TOTAL_ROUNDS } from './gameConfig.js';
 import { gameState } from './gameState.js';
@@ -32,11 +32,15 @@ import {
   hideDebugPanel,
   writeDebugOutput,
   setDebugReveal,
+  isGridOverflowing,
+  setPanToggleVisible,
+  setPanMode,
 } from './ui.js';
 import { isDebugMode } from './utils.js';
 
 const DEBUG = isDebugMode();
 let debugRevealOn = false;
+let panMode = false; // true while MOVE GRID is on (finger scrolls instead of selecting)
 
 /* --------------------------------------------------------------------------
    Actions: every button declares data-action="..." and is handled here.
@@ -88,8 +92,10 @@ function goHome() {
   showScreen('landing');
 }
 
-/** Debug-mode housekeeping after a round has been (re)loaded. */
+/** Housekeeping after a round has been (re)loaded. */
 function afterRoundLoad(loaded) {
+  togglePanMode(false);
+  refreshPanToggle();
   debugRevealOn = false;
   if (!DEBUG) return;
   showDebugPanel(); // it lives on the game screen, so it never covers other pages
@@ -115,6 +121,28 @@ function handleActionClick(event) {
 }
 
 /* --------------------------------------------------------------------------
+   MOVE GRID: on phones, the larger grids are wider than the screen. A finger on the
+   grid normally selects letters, so this toggle lets the same finger scroll it.
+   -------------------------------------------------------------------------- */
+function togglePanMode(force) {
+  panMode = typeof force === 'boolean' ? force : !panMode;
+  setPanMode(panMode);
+}
+
+/** Shows MOVE GRID only while the grid is wider than the screen. */
+function refreshPanToggle() {
+  const needed = isGridOverflowing();
+  setPanToggleVisible(needed);
+  if (!needed && panMode) togglePanMode(false);
+}
+
+function initPanToggle() {
+  document.getElementById('pan-toggle').addEventListener('click', () => togglePanMode());
+  // Re-check whenever the board changes size (rotation, window resize, new round).
+  new ResizeObserver(refreshPanToggle).observe(document.getElementById('board-scroll'));
+}
+
+/* --------------------------------------------------------------------------
    Word selection
    -------------------------------------------------------------------------- */
 function initSelection() {
@@ -122,7 +150,7 @@ function initSelection() {
 
   initWordSelection(gridElement, {
     getGrid: () => gameState.currentGrid,
-    canSelect: isRoundPlayable,
+    canSelect: () => !panMode && isRoundPlayable(),
     onSelectionChange: (cells, letters) => {
       gameState.selectedCells = cells;
       highlightSelection(cells);
@@ -253,6 +281,7 @@ function initializeApp() {
   setTheme('pink');
   showScreen('landing');
   initSelection();
+  initPanToggle();
 
   document.addEventListener('click', handleActionClick);
   document.addEventListener('keydown', handleKeydown);

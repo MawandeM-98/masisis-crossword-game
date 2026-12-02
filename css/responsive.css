@@ -129,6 +129,20 @@
     text-align: center;
   }
 
+  /* Squeeze padding so Rounds 1–2 fit the screen; bigger grids use MOVE GRID. */
+  .board-card {
+    padding: 8px;
+  }
+
+  .board-scroll {
+    padding: 2px;
+  }
+
+  .grid {
+    --gap: 2px;
+    --cell-min: 22px;
+  }
+
   .word-list {
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   }
@@ -221,8 +235,118 @@
   }
 }
 
-/* Touch devices: keep cells large enough for a fingertip ------------------ */
-@media (pointer: coarse) {
+/* Phones on their side (landscape) ------------------------------------------
+   Puts the word list beside the grid and sizes the grid by screen height,
+   so the whole board fits without scrolling up and down. */
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) {
+  .screen--game {
+    padding: 8px 12px;
+  }
+
+  .game-shell {
+    gap: 10px;
+  }
+
+  .game-header {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'brand stats actions'
+      'progress progress progress';
+    padding: 8px 14px;
+    gap: 6px 14px;
+  }
+
+  .game-header__title,
+  .round-dots {
+    display: none;
+  }
+
+  .game-header__round {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .stats {
+    flex-wrap: nowrap;
+  }
+
+  .stat,
+  .stat--timer {
+    flex: none;
+    min-width: 0;
+    padding: 4px 10px;
+  }
+
+  .stat dt {
+    font-size: 0.6rem;
+  }
+
+  .stat dd,
+  .stat--timer dd {
+    font-size: 0.95rem;
+  }
+
+  .progress {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .progress__label {
+    display: none;
+  }
+
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+  }
+
+  .grid {
+    --cell: clamp(
+      var(--cell-min),
+      min(
+        (100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols),
+        (100dvh - 70px - (var(--cols) - 1) * var(--gap)) / var(--cols)
+      ),
+      var(--cell-max)
+    );
+  }
+
+  .board-toolbar {
+    flex-direction: row;
+  }
+
+  .board-hint,
+  .selection-preview {
+    font-size: 0.8rem;
+  }
+
+  .words-card {
+    position: sticky;
+    top: 8px;
+    max-height: calc(100dvh - 16px);
+    padding: 12px;
+  }
+
+  .word-list {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+    gap: 5px;
+  }
+
+  .word {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+
+  .grid {
+    --cell-min: 20px;
+  }
+
+  .landing {
+    min-height: auto;
+  }
+}
+
+/* Touch tablets: keep cells large enough for a fingertip ----------------- */
+@media (pointer: coarse) and (min-width: 601px) and (min-height: 541px) {
   .grid {
     --cell-min: 28px;
   }

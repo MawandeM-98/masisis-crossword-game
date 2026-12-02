@@ -2,7 +2,7 @@
  * ui.js
  * Screen rendering and DOM updates. Game logic lives elsewhere; these functions
  * only draw what they are given.
- * Phase 6–7: adds the stopwatch display, round-complete pop-up, confetti and victory screen.
+ * Phases 8–9: adds the MOVE GRID control for grids wider than the screen.
  */
 import { THEMES, TOTAL_ROUNDS } from './gameConfig.js';
 import { createElement, prefersReducedMotion } from './utils.js';
@@ -281,6 +281,33 @@ export function markWordFound({ word, cells, colourIndex }) {
     item.querySelector('.sr-only').textContent = ' (found)';
     playOnce(item, 'just-found');
   }
+}
+
+/* --------------------------------------------------------------------------
+   MOVE GRID (for grids wider than a phone screen)
+   -------------------------------------------------------------------------- */
+
+const BOARD_HINT_SELECT = 'Drag across letters in a straight line. Words can run backwards.';
+const BOARD_HINT_MOVE = 'Swipe to move the grid. Tap DONE MOVING to select letters again.';
+
+/** True when the grid is wider than its scroll area (so it needs sideways scrolling). */
+export function isGridOverflowing() {
+  const scroller = document.getElementById('board-scroll');
+  return scroller.scrollWidth > scroller.clientWidth + 2;
+}
+
+/** Shows the MOVE GRID button only when the grid doesn't fit on screen. */
+export function setPanToggleVisible(visible) {
+  document.getElementById('pan-toggle').hidden = !visible;
+}
+
+/** Switches between selecting letters and scrolling the grid with a finger. */
+export function setPanMode(enabled) {
+  const button = document.getElementById('pan-toggle');
+  button.setAttribute('aria-pressed', String(enabled));
+  button.textContent = enabled ? 'DONE MOVING' : 'MOVE GRID';
+  document.getElementById('letter-grid').classList.toggle('is-panning', enabled);
+  document.querySelector('.board-hint').textContent = enabled ? BOARD_HINT_MOVE : BOARD_HINT_SELECT;
 }
 
 /* --------------------------------------------------------------------------
