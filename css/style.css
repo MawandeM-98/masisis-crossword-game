@@ -462,81 +462,72 @@ button {
 }
 
 .hero {
-  position: relative;
-  width: min(100%, 620px);
-  aspect-ratio: 16 / 10;
   margin: 0;
-  padding: 10px;
+  padding: clamp(14px, 2.4vw, 24px);
   border-radius: var(--radius-xl);
 }
 
-.hero__image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: calc(var(--radius-xl) - 10px);
-}
-
-.hero__placeholder {
-  display: none;
-  width: 100%;
-  height: 100%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  border-radius: calc(var(--radius-xl) - 10px);
-  border: 2px dashed color-mix(in srgb, var(--primary) 45%, white);
-  background:
-    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.9), transparent 55%),
-    linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--accent) 55%, white));
-}
-
-.hero.is-missing .hero__image {
-  display: none;
-}
-
-.hero.is-missing .hero__placeholder {
-  display: flex;
-}
-
-.placeholder-grid {
+.hero-grid {
   display: grid;
-  grid-template-columns: repeat(6, clamp(28px, 5.5vw, 46px));
-  gap: 6px;
+  grid-template-columns: repeat(6, clamp(30px, 5.5vw, 48px));
+  gap: clamp(5px, 0.8vw, 8px);
 }
 
-.placeholder-grid span {
+.hero-grid span {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
   border-radius: 10px;
   font-family: var(--font-grid);
   font-weight: 900;
-  font-size: clamp(0.9rem, 2.4vw, 1.3rem);
+  font-size: clamp(0.95rem, 2.4vw, 1.35rem);
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--dark) 12%, transparent);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 -2px 0 color-mix(in srgb, var(--dark) 12%, transparent),
+    0 4px 10px -6px color-mix(in srgb, var(--dark) 40%, transparent);
 }
 
-.placeholder-grid .is-hl {
+.hero-grid .is-hl {
   color: #fff;
   background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 75%, white), var(--primary));
   box-shadow: 0 8px 14px -8px var(--dark);
 }
 
-.placeholder-note {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--ink-soft);
+/* "Made for:" badge with a small round photo */
+.made-for {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 5px 5px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--dark) 60%, transparent);
 }
 
-.placeholder-note code {
+.made-for.is-missing {
+  display: none;
+}
+
+.made-for__label {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   color: var(--dark);
+}
+
+.made-for__image {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--dark) 70%, transparent);
 }
 
 /* --------------------------------------------------------------------------
@@ -1438,13 +1429,7 @@ button {
 }
 
 .debug-panel {
-  position: fixed;
-  left: 16px;
-  bottom: 16px;
-  z-index: 40;
-  width: min(440px, calc(100vw - 32px));
-  max-height: 45vh;
-  padding: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1453,7 +1438,9 @@ button {
 
 .debug-panel__head {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 
@@ -1464,6 +1451,7 @@ button {
 }
 
 .debug-panel__output {
+  max-height: 260px;
   margin: 0;
   overflow: auto;
   padding: 8px;
