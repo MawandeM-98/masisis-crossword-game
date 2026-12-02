@@ -1,4 +1,3 @@
-// Implemented in a later phase.
 /**
  * gameConfig.js
  * Round configurations, grid sizes, word counts, difficulty tuning,
@@ -32,6 +31,7 @@ export const GENERATOR_SETTINGS = Object.freeze({
 });
 
 /**
+ * title: shown in the game header ("ROUND 1 — HOERSKOOL"); name: shown on results.
  * Difficulty levers per round:
  *  - directionWeights: how often each direction is tried (higher = more common)
  *  - overlapBias:      0–1 chance of choosing the spot that shares the most letters
@@ -41,8 +41,8 @@ export const GENERATOR_SETTINGS = Object.freeze({
 export const ROUNDS = Object.freeze([
   {
     round: 1,
-    title: 'MATRIC LEVEL',
-    difficulty: 'Matric level',
+    title: 'HOERSKOOL',
+    name: 'Hoerskool',
     wordCount: 20,
     gridSize: 13,
     theme: 'pink',
@@ -53,8 +53,8 @@ export const ROUNDS = Object.freeze([
   },
   {
     round: 2,
-    title: 'UNIVERSITY LEVEL',
-    difficulty: 'University level',
+    title: 'NEWCASTLE',
+    name: 'Newcastle',
     wordCount: 25,
     gridSize: 15,
     theme: 'pink',
@@ -65,8 +65,8 @@ export const ROUNDS = Object.freeze([
   },
   {
     round: 3,
-    title: 'HONOURS LEVEL',
-    difficulty: 'Honours level',
+    title: 'OBSERVATORY',
+    name: 'Observatory',
     wordCount: 30,
     gridSize: 17,
     theme: 'pink',
@@ -77,8 +77,8 @@ export const ROUNDS = Object.freeze([
   },
   {
     round: 4,
-    title: "MASTER'S LEVEL",
-    difficulty: "Master's level",
+    title: 'VARIETAS',
+    name: 'Varietas',
     wordCount: 35,
     gridSize: 19,
     theme: 'purple',
@@ -89,8 +89,8 @@ export const ROUNDS = Object.freeze([
   },
   {
     round: 5,
-    title: 'PHD LEVEL',
-    difficulty: 'PhD level',
+    title: 'PRESCI',
+    name: 'Presci',
     wordCount: 40,
     gridSize: 20,
     theme: 'purple',
@@ -101,8 +101,8 @@ export const ROUNDS = Object.freeze([
   },
   {
     round: 6,
-    title: 'EXTREMELY DIFFICULT',
-    difficulty: 'Extremely difficult',
+    title: 'GREENLEE',
+    name: 'Greenlee',
     wordCount: 45,
     gridSize: 23,
     theme: 'blue',
@@ -113,8 +113,8 @@ export const ROUNDS = Object.freeze([
   },
   {
     round: 7,
-    title: 'ALMOST IMPOSSIBLE',
-    difficulty: 'Almost impossible',
+    title: 'FEV',
+    name: 'FEV',
     wordCount: 50,
     gridSize: 25,
     theme: 'blue',

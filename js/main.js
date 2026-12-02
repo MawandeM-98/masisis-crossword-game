@@ -1,14 +1,18 @@
 /**
  * main.js
  * Application entry point: event wiring and developer debug tools.
- * Phase 5: connects drag/touch word selection and the debug Solve buttons.
+ * Phases 6–7: stopwatch, round completion, Leave-round dialog, progression and Play Again.
  */
 import { ROUNDS, TOTAL_ROUNDS } from './gameConfig.js';
 import { gameState } from './gameState.js';
 import {
   loadRound,
+  startNewGame,
+  loadNextRound,
   buildRoundPuzzle,
   isRoundPlayable,
+  isRoundInProgress,
+  abandonRound,
   submitSelection,
   markWordFoundInRound,
 } from './roundManager.js';
@@ -19,6 +23,8 @@ import {
   setTheme,
   initMadeForBadge,
   hideAllOverlays,
+  showOverlay,
+  hideOverlay,
   highlightSelection,
   clearSelectionHighlight,
   setSelectionPreview,
@@ -43,12 +49,27 @@ const actions = {
 
   'go-home': goHome,
 
-  'start-game': () => startRound(getStartingRound()),
+  // START ROUND 1 always begins a brand-new game.
+  'start-game': () => afterRoundLoad(startNewGame(getStartingRound())),
 
-  'retry-round': () => startRound(gameState.currentRound),
+  'retry-round': () => afterRoundLoad(loadRound(gameState.currentRound)),
 
-  // Until Phase 6: goes straight home. Phase 6 adds the "Leave this round?" dialog.
-  'request-leave': goHome,
+  // HOME during a round asks first, because leaving loses the round.
+  'request-leave': () => {
+    if (isRoundInProgress()) showOverlay('overlay-leave');
+    else goHome();
+  },
+
+  'cancel-leave': () => hideOverlay('overlay-leave'),
+
+  'confirm-leave': goHome,
+
+  'next-round': () => {
+    loadNextRound();
+    if (!document.getElementById('screen-game').hidden) afterRoundLoad(true);
+  },
+
+  'play-again': () => afterRoundLoad(startNewGame(1)),
 
   'debug-reveal': toggleDebugReveal,
 
@@ -60,18 +81,26 @@ const actions = {
 };
 
 function goHome() {
+  if (isRoundInProgress()) abandonRound();
   hideAllOverlays();
   hideDebugPanel();
   setTheme('pink');
   showScreen('landing');
 }
 
-function startRound(roundNumber) {
-  const loaded = loadRound(roundNumber);
+/** Debug-mode housekeeping after a round has been (re)loaded. */
+function afterRoundLoad(loaded) {
   debugRevealOn = false;
   if (!DEBUG) return;
-  showDebugPanel(); // only on the game screen, so it never covers other pages
+  showDebugPanel(); // it lives on the game screen, so it never covers other pages
   writeDebugOutput(loaded ? describePuzzle() : 'Puzzle generation failed. See the console.');
+}
+
+/** Escape closes the Leave-round dialog (the safe choice: keep playing). */
+function handleKeydown(event) {
+  if (event.key === 'Escape' && !document.getElementById('overlay-leave').hidden) {
+    hideOverlay('overlay-leave');
+  }
 }
 
 function handleActionClick(event) {
@@ -226,6 +255,7 @@ function initializeApp() {
   initSelection();
 
   document.addEventListener('click', handleActionClick);
+  document.addEventListener('keydown', handleKeydown);
 }
 
 initializeApp();

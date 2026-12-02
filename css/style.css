@@ -1,9 +1,8 @@
 /* ==========================================================================
    Masisi's Crossword Game — style.css
    Design tokens, colour themes, glass surfaces, layouts, grid and word list.
+   (Fonts are loaded by <link> tags in index.html so they download in parallel.)
    ========================================================================== */
-
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap');
 
 /* --------------------------------------------------------------------------
    1. Animatable theme tokens
@@ -1408,7 +1407,20 @@ button {
 }
 
 /* --------------------------------------------------------------------------
-   14. Confetti, debug panel and boot warning
+   14. Performance: lighter glass on the game screen
+   Frosted glass (backdrop-filter) must re-blur whatever is behind it on every
+   frame that changes. The game screen has the most glass and the most activity,
+   so it uses solid frosted-white cards instead. They look almost identical
+   but cost far less to draw.
+   -------------------------------------------------------------------------- */
+body[data-screen='game'] .card-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.68));
+}
+
+/* --------------------------------------------------------------------------
+   15. Confetti, debug panel and boot warning
    -------------------------------------------------------------------------- */
 .confetti-layer {
   position: fixed;

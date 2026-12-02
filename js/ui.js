@@ -2,10 +2,10 @@
  * ui.js
  * Screen rendering and DOM updates. Game logic lives elsewhere; these functions
  * only draw what they are given.
- * Phase 5: adds selection highlighting and found-word marking.
+ * Phase 6–7: adds the stopwatch display, round-complete pop-up, confetti and victory screen.
  */
 import { THEMES, TOTAL_ROUNDS } from './gameConfig.js';
-import { createElement } from './utils.js';
+import { createElement, prefersReducedMotion } from './utils.js';
 
 const SCREENS = {
   landing: 'screen-landing',
@@ -35,6 +35,9 @@ export function showScreen(name) {
     const screen = document.getElementById(id);
     if (screen) screen.hidden = id !== targetId;
   });
+
+  // Lets CSS lighten effects on the game screen (see "Performance" in style.css).
+  document.body.dataset.screen = name;
 
   window.scrollTo({ top: 0, behavior: 'auto' });
 
@@ -114,7 +117,7 @@ export function renderRoundHeader(config) {
   document.getElementById('difficulty-label').textContent = config.title;
   document.getElementById('words-total').textContent = config.wordCount;
   document.getElementById('grid-size-label').textContent = `${config.gridSize} × ${config.gridSize}`;
-  document.getElementById('timer-display').textContent = '00:00:00';
+  updateTimerDisplay('00:00:00');
 }
 
 /** Seven dots: completed rounds filled, the current round highlighted. */
@@ -210,6 +213,14 @@ export function updateProgress({ found, total, remaining, percent }) {
   document.getElementById('progress-fill').style.setProperty('--progress', `${percent}%`);
 }
 
+/** Updates the stopwatch, touching the page only when the text actually changes. */
+let lastTimerText = '';
+export function updateTimerDisplay(text) {
+  if (text === lastTimerText) return;
+  lastTimerText = text;
+  document.getElementById('timer-display').textContent = text;
+}
+
 /** Text shown under the grid while dragging (the letters selected so far). */
 export function setSelectionPreview(text) {
   document.getElementById('selection-preview').textContent = text;
@@ -270,6 +281,71 @@ export function markWordFound({ word, cells, colourIndex }) {
     item.querySelector('.sr-only').textContent = ' (found)';
     playOnce(item, 'just-found');
   }
+}
+
+/* --------------------------------------------------------------------------
+   Round complete, victory and confetti
+   -------------------------------------------------------------------------- */
+
+/** Fills in and opens the "ROUND X COMPLETED!" pop-up. */
+export function showRoundComplete({ round, wordCount, time, isFinalRound }) {
+  document.getElementById('rc-title').textContent = `ROUND ${round} COMPLETED!`;
+  document.getElementById('rc-words').textContent = wordCount;
+  document.getElementById('rc-time').textContent = time;
+  document.getElementById('btn-next-round').textContent = isFinalRound ? 'SEE FINAL RESULTS' : 'PLAY NEXT ROUND';
+  showOverlay('overlay-round');
+}
+
+/** Fills in the final victory screen. */
+export function renderVictory({ roundsCompleted, totalRounds, totalWords, totalTime, fastest, rows }) {
+  document.getElementById('v-rounds').textContent = `${roundsCompleted} / ${totalRounds}`;
+  document.getElementById('v-words').textContent = totalWords;
+  document.getElementById('v-total-time').textContent = totalTime;
+  document.getElementById('v-fastest').textContent = fastest;
+
+  const body = document.getElementById('v-results-body');
+  const fragment = document.createDocumentFragment();
+  rows.forEach((row) => {
+    const tr = document.createElement('tr');
+    [`Round ${row.round}`, row.name, row.words, row.grid, row.time].forEach((value) => {
+      tr.append(createElement('td', { text: value }));
+    });
+    fragment.append(tr);
+  });
+  body.replaceChildren(fragment);
+}
+
+const CONFETTI_COLOURS = ['#EC4899', '#8B5CF6', '#0EA5E9', '#10B981', '#F59E0B', '#F9A8D4', '#C4B5FD', '#A5D5F5'];
+
+/** Drops confetti from the top of the screen, then cleans it up. */
+export function launchConfetti(count = 140) {
+  if (prefersReducedMotion()) return;
+
+  const layer = document.getElementById('confetti-layer');
+  const fragment = document.createDocumentFragment();
+  const pieces = [];
+  let longest = 0;
+
+  for (let i = 0; i < count; i += 1) {
+    const piece = createElement('span', { className: 'confetti-piece' });
+    const duration = 2.2 + Math.random() * 1.8;
+    const delay = Math.random() * 0.6;
+    longest = Math.max(longest, duration + delay);
+
+    piece.style.setProperty('--x', `${Math.random() * 100}vw`);
+    piece.style.setProperty('--w', `${6 + Math.random() * 6}px`);
+    piece.style.setProperty('--h', `${8 + Math.random() * 10}px`);
+    piece.style.setProperty('--c', CONFETTI_COLOURS[i % CONFETTI_COLOURS.length]);
+    piece.style.setProperty('--drift', `${(Math.random() - 0.5) * 240}px`);
+    piece.style.setProperty('--spin', `${(Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 720)}deg`);
+    piece.style.setProperty('--dur', `${duration}s`);
+    piece.style.setProperty('--delay', `${delay}s`);
+    pieces.push(piece);
+    fragment.append(piece);
+  }
+
+  layer.append(fragment);
+  window.setTimeout(() => pieces.forEach((piece) => piece.remove()), (longest + 0.3) * 1000);
 }
 
 /* --------------------------------------------------------------------------

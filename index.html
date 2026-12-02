@@ -7,11 +7,14 @@
   <meta name="theme-color" content="#FCE4EF">
   <title>Masisi's Crossword Game</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23EC4899'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/animations.css">
   <link rel="stylesheet" href="./css/responsive.css">
 </head>
-<body data-theme="pink">
+<body data-theme="pink" data-screen="landing">
 
   <!-- Decorative animated background (follows the active theme) -->
   <div class="backdrop" aria-hidden="true">
@@ -128,7 +131,7 @@
               <li><span class="features__icon" aria-hidden="true">✅</span><div><strong>Word progress tracking</strong><span>A live counter and progress bar show how many words you've found.</span></div></li>
               <li><span class="features__icon" aria-hidden="true">🎨</span><div><strong>Different colour themes</strong><span>Pink, light purple and powder blue as you climb the levels.</span></div></li>
               <li><span class="features__icon" aria-hidden="true">📊</span><div><strong>Completion statistics</strong><span>See your time for every round and your grand total.</span></div></li>
-              <li><span class="features__icon" aria-hidden="true">🏆</span><div><strong>Seven progressive challenges</strong><span>From matric level all the way to almost impossible.</span></div></li>
+              <li><span class="features__icon" aria-hidden="true">🏆</span><div><strong>Seven progressive challenges</strong><span>From Hoerskool all the way to FEV.</span></div></li>
             </ul>
           </article>
 
@@ -136,13 +139,13 @@
             <h3 class="info-card__title">Round progression</h3>
             <p>Every completed round unlocks the next challenge.</p>
             <ol class="rounds-track">
-              <li class="round-chip round-chip--pink"><span class="round-chip__no">Round 1</span><strong>20 words</strong><span>13 × 13</span><em>Matric level</em></li>
-              <li class="round-chip round-chip--pink"><span class="round-chip__no">Round 2</span><strong>25 words</strong><span>15 × 15</span><em>University level</em></li>
-              <li class="round-chip round-chip--pink"><span class="round-chip__no">Round 3</span><strong>30 words</strong><span>17 × 17</span><em>Honours level</em></li>
-              <li class="round-chip round-chip--purple"><span class="round-chip__no">Round 4</span><strong>35 words</strong><span>19 × 19</span><em>Master's level</em></li>
-              <li class="round-chip round-chip--purple"><span class="round-chip__no">Round 5</span><strong>40 words</strong><span>20 × 20</span><em>PhD level</em></li>
-              <li class="round-chip round-chip--blue"><span class="round-chip__no">Round 6</span><strong>45 words</strong><span>23 × 23</span><em>Extremely difficult</em></li>
-              <li class="round-chip round-chip--blue"><span class="round-chip__no">Round 7</span><strong>50 words</strong><span>25 × 25</span><em>Almost impossible</em></li>
+              <li class="round-chip round-chip--pink"><span class="round-chip__no">Round 1</span><strong>20 words</strong><span>13 × 13</span><em>Hoerskool</em></li>
+              <li class="round-chip round-chip--pink"><span class="round-chip__no">Round 2</span><strong>25 words</strong><span>15 × 15</span><em>Newcastle</em></li>
+              <li class="round-chip round-chip--pink"><span class="round-chip__no">Round 3</span><strong>30 words</strong><span>17 × 17</span><em>Observatory</em></li>
+              <li class="round-chip round-chip--purple"><span class="round-chip__no">Round 4</span><strong>35 words</strong><span>19 × 19</span><em>Varietas</em></li>
+              <li class="round-chip round-chip--purple"><span class="round-chip__no">Round 5</span><strong>40 words</strong><span>20 × 20</span><em>Presci</em></li>
+              <li class="round-chip round-chip--blue"><span class="round-chip__no">Round 6</span><strong>45 words</strong><span>23 × 23</span><em>Greenlee</em></li>
+              <li class="round-chip round-chip--blue"><span class="round-chip__no">Round 7</span><strong>50 words</strong><span>25 × 25</span><em>FEV</em></li>
             </ol>
           </article>
         </div>
@@ -166,7 +169,7 @@
             <h2 class="game-header__round" id="round-heading" tabindex="-1" data-screen-focus>
               <span id="round-label">ROUND 1</span>
               <span class="game-header__dash" aria-hidden="true">—</span>
-              <span id="difficulty-label">MATRIC LEVEL</span>
+              <span id="difficulty-label">HOERSKOOL</span>
             </h2>
             <ol class="round-dots" id="round-dots" aria-label="Round progress"></ol>
           </div>
@@ -263,7 +266,7 @@
               <thead>
                 <tr>
                   <th scope="col">Round</th>
-                  <th scope="col">Level</th>
+                  <th scope="col">Name</th>
                   <th scope="col">Words</th>
                   <th scope="col">Grid</th>
                   <th scope="col">Time</th>

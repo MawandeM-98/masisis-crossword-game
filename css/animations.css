@@ -130,6 +130,11 @@
 .blob--two   { animation-duration: 30s; }
 .blob--three { animation-duration: 19s; }
 
+/* The drifting background is paused during play so the board stays smooth. */
+body[data-screen='game'] .blob {
+  animation-play-state: paused;
+}
+
 /* 3. Screen transitions and entrances ------------------------------------- */
 .screen:not([hidden]) {
   animation: screen-in 0.6s var(--ease-out) both;
