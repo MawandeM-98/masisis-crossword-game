@@ -32,15 +32,15 @@
 
   --page-pad: clamp(14px, 3vw, 40px);
 
-  /* Colours used to mark found words (white text sits on all of them) */
-  --found-0: #EC4899;
-  --found-1: #8B5CF6;
-  --found-2: #0EA5E9;
-  --found-3: #10B981;
-  --found-4: #F59E0B;
-  --found-5: #EF4444;
-  --found-6: #6366F1;
-  --found-7: #14B8A6;
+  /* Colours used to mark found words: deep enough for white letters to stay readable */
+  --found-0: #DB2777;
+  --found-1: #7C3AED;
+  --found-2: #0369A1;
+  --found-3: #047857;
+  --found-4: #B45309;
+  --found-5: #DC2626;
+  --found-6: #4F46E5;
+  --found-7: #0F766E;
 }
 
 /* --------------------------------------------------------------------------
@@ -92,6 +92,9 @@ html {
 
 body {
   --ink-soft: color-mix(in srgb, var(--ink) 66%, white);
+  /* A deeper accent used wherever white text sits on colour, or colour text sits on white.
+     It keeps every theme (especially powder blue) above WCAG contrast minimums. */
+  --strong: color-mix(in srgb, var(--primary) 30%, var(--dark));
 
   margin: 0;
   min-height: 100vh;
@@ -260,6 +263,7 @@ button {
   line-height: 1;
   cursor: pointer;
   user-select: none;
+  touch-action: manipulation; /* no double-tap zoom delay on phones */
   -webkit-tap-highlight-color: transparent;
   transition:
     transform 0.25s var(--ease-spring),
@@ -271,8 +275,8 @@ button {
 .btn--primary {
   color: #fff;
   background: linear-gradient(180deg,
-    color-mix(in srgb, var(--primary) 78%, white) 0%,
-    var(--primary) 52%,
+    var(--primary) 0%,
+    var(--strong) 50%,
     var(--dark) 100%);
   text-shadow: 0 1px 1px color-mix(in srgb, var(--dark) 70%, transparent);
   box-shadow:
@@ -372,7 +376,7 @@ button {
   font-size: clamp(2rem, 5vw, 3.2rem);
   font-weight: 700;
   letter-spacing: 0.06em;
-  background: linear-gradient(90deg, var(--dark), var(--primary), var(--dark));
+  background: linear-gradient(90deg, var(--dark), var(--strong), var(--dark));
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -388,7 +392,7 @@ button {
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   color: #fff;
-  background: linear-gradient(180deg, var(--primary), var(--dark));
+  background: linear-gradient(180deg, var(--strong), var(--dark));
 }
 
 /* --------------------------------------------------------------------------
@@ -430,8 +434,8 @@ button {
   font-weight: 700;
   color: #fff;
   background: linear-gradient(160deg,
-    color-mix(in srgb, var(--primary) 70%, white) 0%,
-    var(--primary) 48%,
+    var(--primary) 0%,
+    var(--strong) 48%,
     var(--dark) 100%);
   text-shadow: 0 2px 0 color-mix(in srgb, var(--dark) 70%, transparent);
   box-shadow:
@@ -453,7 +457,7 @@ button {
   font-size: clamp(1.6rem, 5.6vw, 3.5rem);
   font-weight: 700;
   letter-spacing: 0.08em;
-  background: linear-gradient(90deg, var(--dark), var(--primary), var(--dark));
+  background: linear-gradient(90deg, var(--dark), var(--strong), var(--dark));
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -489,7 +493,7 @@ button {
 
 .hero-grid .is-hl {
   color: #fff;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 75%, white), var(--primary));
+  background: linear-gradient(180deg, var(--primary), var(--strong));
   box-shadow: 0 8px 14px -8px var(--dark);
 }
 
@@ -631,7 +635,7 @@ button {
   font-family: var(--font-heading);
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 80%, white), var(--dark));
+  background: linear-gradient(180deg, var(--strong), var(--dark));
   box-shadow: 0 6px 12px -6px var(--dark);
 }
 
@@ -665,7 +669,7 @@ button {
 
 .compass .compass__core {
   color: #fff;
-  background: var(--primary);
+  background: var(--strong);
 }
 
 .directions__text {
@@ -718,6 +722,7 @@ button {
 
 .round-chip {
   --chip: #EC4899;
+  --chip-ink: #BE185D;
   --chip-bg: #FCE4EF;
   display: flex;
   flex-direction: column;
@@ -736,15 +741,15 @@ button {
   transform: translateY(-4px);
 }
 
-.round-chip--purple { --chip: #9B7EDE; --chip-bg: #EEE7FF; }
-.round-chip--blue   { --chip: #69A9DC; --chip-bg: #DCEEFF; }
+.round-chip--purple { --chip: #9B7EDE; --chip-ink: #6741A5; --chip-bg: #EEE7FF; }
+.round-chip--blue   { --chip: #69A9DC; --chip-ink: #28649B; --chip-bg: #DCEEFF; }
 
 .round-chip__no {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--chip);
+  color: var(--chip-ink);
 }
 
 .round-chip strong {
@@ -796,7 +801,7 @@ button {
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: var(--primary);
+  color: var(--strong);
 }
 
 .game-header__round {
@@ -876,7 +881,7 @@ button {
 .stat--timer {
   min-width: 126px;
   color: #fff;
-  background: linear-gradient(180deg, var(--primary), var(--dark));
+  background: linear-gradient(180deg, var(--strong), var(--dark));
   border-color: transparent;
 }
 
@@ -1006,6 +1011,14 @@ button {
   touch-action: pan-x pan-y;
 }
 
+.grid.is-panning .cell {
+  cursor: grab;
+}
+
+.pan-toggle {
+  flex: none;
+}
+
 .cell {
   --fc: var(--found-0);
   position: relative;
@@ -1043,7 +1056,7 @@ button {
 .cell.is-found {
   color: #fff;
   border-color: color-mix(in srgb, var(--fc) 80%, black);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--fc) 72%, white), var(--fc));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fc) 85%, white), var(--fc));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
     0 4px 10px -6px var(--fc);
@@ -1053,7 +1066,7 @@ button {
   z-index: 2;
   color: #fff;
   border-color: var(--dark);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 78%, white), var(--primary));
+  background: linear-gradient(180deg, var(--primary), var(--strong));
   box-shadow: 0 8px 16px -8px var(--dark);
   transform: scale(1.1);
 }
@@ -1235,7 +1248,7 @@ button {
   font-family: var(--font-heading);
   font-size: 1.3rem;
   font-weight: 600;
-  color: var(--primary);
+  color: var(--strong);
 }
 
 .modal__text {
@@ -1271,7 +1284,7 @@ button {
   height: 100px;
   margin-top: -82px;
   border-radius: 50%;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 70%, white), var(--dark));
+  background: linear-gradient(160deg, var(--primary), var(--dark));
   border: 5px solid #fff;
   box-shadow: 0 18px 30px -12px var(--dark);
 }
@@ -1420,76 +1433,3 @@ body[data-screen='game'] .card-glass {
 }
 
 /* --------------------------------------------------------------------------
-   15. Confetti, debug panel and boot warning
-   -------------------------------------------------------------------------- */
-.confetti-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.confetti-piece {
-  position: absolute;
-  top: -20px;
-  left: var(--x, 50%);
-  width: var(--w, 10px);
-  height: var(--h, 14px);
-  border-radius: 3px;
-  background: var(--c, var(--primary));
-}
-
-.debug-panel {
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 0.8rem;
-}
-
-.debug-panel__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.debug-panel__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.debug-panel__output {
-  max-height: 260px;
-  margin: 0;
-  overflow: auto;
-  padding: 8px;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.8);
-  font-size: 0.72rem;
-  white-space: pre-wrap;
-}
-
-.boot-warning {
-  position: fixed;
-  left: 50%;
-  bottom: 20px;
-  z-index: 100;
-  width: min(560px, calc(100vw - 32px));
-  padding: 14px 18px;
-  border-radius: var(--radius-md);
-  font-weight: 700;
-  color: #fff;
-  background: #9F1239;
-  box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.4);
-  transform: translateX(-50%);
-  opacity: 0;
-  visibility: hidden;
-}
-
-.js-ready .boot-warning {
-  display: none;
-}
