@@ -71,11 +71,26 @@
             height="48">
         </p>
 
-        <div class="heartbeat-wrap">
+        <!-- New player: shown when there is no saved game -->
+        <div class="heartbeat-wrap" id="play-wrap">
           <button type="button" class="btn btn--primary btn--xl" data-action="go-instructions">
             LET'S PLAY
           </button>
         </div>
+
+        <!-- Returning player: shown instead of LET'S PLAY when a saved game exists -->
+        <section class="resume-card card-glass" id="resume-card" aria-labelledby="resume-title" hidden>
+          <p class="resume-card__label" id="resume-title">Saved game</p>
+          <p class="resume-card__detail" id="resume-detail">Round 1 — HOERSKOOL</p>
+          <p class="resume-card__meta" id="resume-meta">Saved just now</p>
+          <div class="btn-row">
+            <div class="heartbeat-wrap">
+              <button type="button" class="btn btn--primary btn--lg" data-action="resume-game">RESUME</button>
+            </div>
+            <button type="button" class="btn btn--ghost btn--lg" data-action="request-start-over">START OVER</button>
+          </div>
+          <button type="button" class="link-btn" data-action="go-instructions">How to play</button>
+        </section>
       </div>
     </section>
 
@@ -126,6 +141,7 @@
             <h3 class="info-card__title">Game features</h3>
             <ul class="features">
               <li><span class="features__icon" aria-hidden="true">⏱️</span><div><strong>Automatic stopwatch</strong><span>Starts when a round begins and stops the moment you find the last word.</span></div></li>
+              <li><span class="features__icon" aria-hidden="true">⏸️</span><div><strong>Pause and come back later</strong><span>Tap PAUSE to stop the clock. Your progress saves on this device, so you can RESUME any time, or START OVER.</span></div></li>
               <li><span class="features__icon" aria-hidden="true">🔓</span><div><strong>Round progression</strong><span>Finishing a round unlocks the next one.</span></div></li>
               <li><span class="features__icon" aria-hidden="true">📈</span><div><strong>Increasing difficulty</strong><span>Harder vocabulary, longer words, more diagonals and more reversed words each round.</span></div></li>
               <li><span class="features__icon" aria-hidden="true">✅</span><div><strong>Word progress tracking</strong><span>A live counter and progress bar show how many words you've found.</span></div></li>
@@ -194,7 +210,8 @@
           </dl>
 
           <div class="game-header__actions">
-            <button type="button" class="btn btn--ghost btn--sm" data-action="request-leave">HOME</button>
+            <button type="button" class="btn btn--primary btn--sm" data-action="pause">PAUSE</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-action="save-and-exit">HOME</button>
           </div>
 
           <div class="progress">
@@ -308,13 +325,31 @@
     </div>
   </div>
 
-  <div class="overlay" id="overlay-leave" role="dialog" aria-modal="true" aria-labelledby="leave-title" hidden>
+  <div class="overlay overlay--paused" id="overlay-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
     <div class="modal modal--compact card-glass">
-      <h2 class="modal__title" id="leave-title" tabindex="-1">Leave this round?</h2>
-      <p class="modal__text">Your stopwatch will stop and your progress in this round will be lost.</p>
+      <div class="pause-badge" aria-hidden="true"><span></span><span></span></div>
+      <h2 class="modal__title" id="pause-title" tabindex="-1">GAME PAUSED</h2>
+      <p class="modal__text" id="pause-detail">Round 1 — HOERSKOOL · 0 / 20 words found</p>
+      <div class="time-chip">
+        <span>Time so far</span>
+        <strong id="pause-time">00:00:00</strong>
+      </div>
+      <p class="save-note" id="pause-save-note">✓ Progress saved on this device</p>
       <div class="btn-row">
-        <button type="button" class="btn btn--primary" data-action="cancel-leave">KEEP PLAYING</button>
-        <button type="button" class="btn btn--ghost" data-action="confirm-leave">LEAVE ROUND</button>
+        <button type="button" class="btn btn--primary btn--lg" data-action="resume-round">RESUME</button>
+        <button type="button" class="btn btn--ghost btn--lg" data-action="save-and-exit">SAVE &amp; EXIT</button>
+      </div>
+      <button type="button" class="link-btn" data-action="request-start-over">Start over from Round 1</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-start-over" role="dialog" aria-modal="true" aria-labelledby="start-over-title" hidden>
+    <div class="modal modal--compact card-glass">
+      <h2 class="modal__title" id="start-over-title" tabindex="-1">Start over?</h2>
+      <p class="modal__text" id="start-over-detail">This erases your saved progress and starts again from Round 1.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn--primary" data-action="cancel-start-over">KEEP MY PROGRESS</button>
+        <button type="button" class="btn btn--ghost" data-action="confirm-start-over">START OVER</button>
       </div>
     </div>
   </div>

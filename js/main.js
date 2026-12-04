@@ -1,7 +1,7 @@
 /**
  * main.js
  * Application entry point: event wiring and developer debug tools.
- * Phases 8–9: adds the MOVE GRID toggle so large grids can be scrolled on phones.
+ * Includes pause / save / resume, START OVER, MOVE GRID and the developer debug tools.
  */
 import { ROUNDS, TOTAL_ROUNDS } from './gameConfig.js';
 import { gameState } from './gameState.js';
@@ -11,10 +11,16 @@ import {
   loadNextRound,
   buildRoundPuzzle,
   isRoundPlayable,
-  isRoundInProgress,
-  abandonRound,
+  isRoundActive,
   submitSelection,
   markWordFoundInRound,
+  pauseRound,
+  resumeRound,
+  saveAndLeaveRound,
+  getPauseSummary,
+  saveGame,
+  getSavedGameSummary,
+  resumeSavedGame,
 } from './roundManager.js';
 import { validateGeneratedPuzzle, getPuzzleStats } from './wordGenerator.js';
 import { initWordSelection } from './wordSelection.js';
@@ -35,6 +41,9 @@ import {
   isGridOverflowing,
   setPanToggleVisible,
   setPanMode,
+  renderResumeCard,
+  showPauseScreen,
+  showStartOverConfirm,
 } from './ui.js';
 import { isDebugMode } from './utils.js';
 
@@ -53,20 +62,35 @@ const actions = {
 
   'go-home': goHome,
 
-  // START ROUND 1 always begins a brand-new game.
-  'start-game': () => afterRoundLoad(startNewGame(getStartingRound())),
+  // START ROUND 1 begins a brand-new game. If a saved game exists, ask first.
+  'start-game': () => {
+    const saved = getSavedGameSummary();
+    if (saved) showStartOverConfirm(saved);
+    else afterRoundLoad(startNewGame(getStartingRound()));
+  },
 
   'retry-round': () => afterRoundLoad(loadRound(gameState.currentRound)),
 
-  // HOME during a round asks first, because leaving loses the round.
-  'request-leave': () => {
-    if (isRoundInProgress()) showOverlay('overlay-leave');
-    else goHome();
+  // Saved game: carry on exactly where the player left off.
+  'resume-game': () => {
+    if (!afterRoundLoad(resumeSavedGame())) goHome();
   },
 
-  'cancel-leave': () => hideOverlay('overlay-leave'),
+  'request-start-over': () => showStartOverConfirm(getSavedGameSummary()),
 
-  'confirm-leave': goHome,
+  'cancel-start-over': () => hideOverlay('overlay-start-over'),
+
+  'confirm-start-over': () => {
+    hideAllOverlays();
+    afterRoundLoad(startNewGame(getStartingRound()));
+  },
+
+  pause: pauseGame,
+
+  'resume-round': resumeGame,
+
+  // HOME and SAVE & EXIT: nothing is lost, the round is saved and can be resumed.
+  'save-and-exit': goHome,
 
   'next-round': () => {
     loadNextRound();
@@ -85,27 +109,62 @@ const actions = {
 };
 
 function goHome() {
-  if (isRoundInProgress()) abandonRound();
+  if (isRoundActive()) saveAndLeaveRound();
   hideAllOverlays();
   hideDebugPanel();
   setTheme('pink');
+  renderResumeCard(getSavedGameSummary());
   showScreen('landing');
 }
 
-/** Housekeeping after a round has been (re)loaded. */
+/* --------------------------------------------------------------------------
+   Pause and resume
+   -------------------------------------------------------------------------- */
+
+/** Stops the clock, hides the board behind the pause screen and saves. */
+function pauseGame() {
+  if (!pauseRound()) return;
+  const saved = saveGame();
+  clearSelectionHighlight();
+  setSelectionPreview('');
+  showPauseScreen(getPauseSummary(), saved);
+}
+
+function resumeGame() {
+  hideOverlay('overlay-start-over');
+  hideOverlay('overlay-pause');
+  resumeRound();
+}
+
+/** Switching tab or app pauses the round automatically, so no time is lost. */
+function handleVisibilityChange() {
+  if (document.visibilityState === 'hidden' && isRoundPlayable()) pauseGame();
+}
+
+/** Housekeeping after a round has been (re)loaded. Returns whether it loaded. */
 function afterRoundLoad(loaded) {
   togglePanMode(false);
   refreshPanToggle();
   debugRevealOn = false;
-  if (!DEBUG) return;
-  showDebugPanel(); // it lives on the game screen, so it never covers other pages
-  writeDebugOutput(loaded ? describePuzzle() : 'Puzzle generation failed. See the console.');
+  if (DEBUG) {
+    showDebugPanel(); // it lives on the game screen, so it never covers other pages
+    writeDebugOutput(loaded ? describePuzzle() : 'Puzzle generation failed. See the console.');
+  }
+  return loaded;
 }
 
-/** Escape closes the Leave-round dialog (the safe choice: keep playing). */
+/**
+ * Escape key: closes "Start over?" (keeping progress), resumes from the pause
+ * screen, or pauses a round in play.
+ */
 function handleKeydown(event) {
-  if (event.key === 'Escape' && !document.getElementById('overlay-leave').hidden) {
-    hideOverlay('overlay-leave');
+  if (event.key !== 'Escape') return;
+  if (!document.getElementById('overlay-start-over').hidden) {
+    hideOverlay('overlay-start-over');
+  } else if (!document.getElementById('overlay-pause').hidden) {
+    resumeGame();
+  } else if (isRoundPlayable() && !document.getElementById('screen-game').hidden) {
+    pauseGame();
   }
 }
 
@@ -279,12 +338,16 @@ function initializeApp() {
 
   initMadeForBadge();
   setTheme('pink');
+  renderResumeCard(getSavedGameSummary());
   showScreen('landing');
   initSelection();
   initPanToggle();
 
   document.addEventListener('click', handleActionClick);
   document.addEventListener('keydown', handleKeydown);
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  // Closing or reloading the tab saves the exact stopwatch time.
+  window.addEventListener('pagehide', () => saveGame());
 }
 
 initializeApp();

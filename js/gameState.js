@@ -1,4 +1,3 @@
-// Implemented in a later phase.
 /**
  * gameState.js
  * The single, central game state object and the functions allowed to change it.
@@ -16,6 +15,7 @@ function createInitialState() {
     timerStart: null,
     elapsedTime: 0,
     isTimerRunning: false,
+    isPaused: false,
     isRoundCompleted: false,
     selectedCells: [],
     roundResults: [], // [{ round, title, wordCount, gridSize, elapsedTime }]
@@ -41,6 +41,7 @@ export function startRoundState(roundNumber, config, puzzle) {
     timerStart: null,
     elapsedTime: 0,
     isTimerRunning: false,
+    isPaused: false,
     isRoundCompleted: false,
     selectedCells: [],
   });

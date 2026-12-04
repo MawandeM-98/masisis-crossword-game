@@ -1,7 +1,6 @@
-// Implemented in a later phase.
 /**
  * timer.js
- * Count-up stopwatch for each round.
+ * Count-up stopwatch for each round. Pausing = stopTimer(); resuming = startTimer(cb, elapsed).
  *
  * Accuracy: elapsed time is always calculated as performance.now() − start,
  * never by counting interval ticks. If the browser delays or skips ticks
@@ -35,11 +34,14 @@ function tick() {
   if (onTick) onTick(formatElapsedTime(gameState.elapsedTime));
 }
 
-/** Starts a fresh stopwatch from 00:00:00. tickCallback receives "HH:MM:SS". */
-export function startTimer(tickCallback) {
+/**
+ * Starts the stopwatch. tickCallback receives "HH:MM:SS".
+ * startFrom (ms) lets a paused or saved round carry on from where it stopped.
+ */
+export function startTimer(tickCallback, startFrom = 0) {
   stopTimer();
-  gameState.timerStart = performance.now();
-  gameState.elapsedTime = 0;
+  gameState.timerStart = performance.now() - startFrom;
+  gameState.elapsedTime = startFrom;
   gameState.isTimerRunning = true;
   onTick = tickCallback;
   tick();

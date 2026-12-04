@@ -2,7 +2,7 @@
  * ui.js
  * Screen rendering and DOM updates. Game logic lives elsewhere; these functions
  * only draw what they are given.
- * Phases 8–9: adds the MOVE GRID control for grids wider than the screen.
+ * Includes the pause screen, saved-game card and start-over confirmation.
  */
 import { THEMES, TOTAL_ROUNDS } from './gameConfig.js';
 import { createElement, prefersReducedMotion } from './utils.js';
@@ -308,6 +308,76 @@ export function setPanMode(enabled) {
   button.textContent = enabled ? 'DONE MOVING' : 'MOVE GRID';
   document.getElementById('letter-grid').classList.toggle('is-panning', enabled);
   document.querySelector('.board-hint').textContent = enabled ? BOARD_HINT_MOVE : BOARD_HINT_SELECT;
+}
+
+/* --------------------------------------------------------------------------
+   Pause, saved game and start over
+   -------------------------------------------------------------------------- */
+
+/** "just now", "5 minutes ago", "yesterday", … */
+function formatSavedAgo(timestamp) {
+  const seconds = Math.round((timestamp - Date.now()) / 1000);
+  const units = [
+    ['day', 86400],
+    ['hour', 3600],
+    ['minute', 60],
+  ];
+  if (Math.abs(seconds) < 60) return 'just now';
+  const formatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) return formatter.format(Math.round(seconds / size), unit);
+  }
+  return 'just now';
+}
+
+/** Describes a saved game in one line, e.g. "Round 3 — OBSERVATORY · 12 / 30 words · 00:04:31". */
+function describeSavedGame(summary) {
+  if (!summary.inRound) {
+    return `Round ${summary.round} — ${summary.title} · ready to start`;
+  }
+  return `Round ${summary.round} — ${summary.title} · ${summary.found} / ${summary.total} words · ${summary.time}`;
+}
+
+/**
+ * Landing page: shows RESUME / START OVER when a saved game exists,
+ * otherwise the normal LET'S PLAY button.
+ */
+export function renderResumeCard(summary) {
+  const card = document.getElementById('resume-card');
+  const playWrap = document.getElementById('play-wrap');
+  // Lets CSS make room for the saved-game card on short screens.
+  document.querySelector('.landing').classList.toggle('landing--returning', Boolean(summary));
+
+  if (!summary) {
+    card.hidden = true;
+    playWrap.hidden = false;
+    return;
+  }
+
+  document.getElementById('resume-detail').textContent = describeSavedGame(summary);
+  const done = summary.roundsDone === 1 ? '1 round complete' : `${summary.roundsDone} rounds complete`;
+  document.getElementById('resume-meta').textContent = `${done} · saved ${formatSavedAgo(summary.savedAt)}`;
+  card.hidden = false;
+  playWrap.hidden = true;
+}
+
+/** Fills in and opens the pause screen. */
+export function showPauseScreen({ round, title, found, total, time }, saved) {
+  document.getElementById('pause-detail').textContent = `Round ${round} — ${title} · ${found} / ${total} words found`;
+  document.getElementById('pause-time').textContent = time;
+  document.getElementById('pause-save-note').textContent = saved
+    ? '✓ Progress saved on this device'
+    : '⚠ Progress could not be saved (browser storage is blocked)';
+  showOverlay('overlay-pause');
+}
+
+/** Fills in and opens the "Start over?" confirmation. */
+export function showStartOverConfirm(summary) {
+  const detail = summary
+    ? `This erases your saved game (${describeSavedGame(summary)}) and starts again from Round 1.`
+    : 'This starts a brand-new game from Round 1.';
+  document.getElementById('start-over-detail').textContent = detail;
+  showOverlay('overlay-start-over');
 }
 
 /* --------------------------------------------------------------------------
